@@ -303,7 +303,7 @@ class Environment:
                 await asyncio.wait_for(self.deployment.stop(), timeout=timeout)
             finally:
                 if sandbox is not None:
-                    await asyncio.wait_for(sandbox.terminate.aio(), timeout=timeout)
+                    await asyncio.wait_for(sandbox.terminate.aio(wait=True), timeout=timeout)
 
         asyncio.run(_stop())
 
