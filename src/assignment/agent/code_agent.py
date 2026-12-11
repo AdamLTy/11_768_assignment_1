@@ -50,6 +50,15 @@ class CodeAgent(Agent):
         # should be usable by the `Agent.build_prompt` method.
         self.system_prompt = """
         You are an assistant for a software development team. You are given a task to fix a software issue and submit a git patch.
+        The system information is as follows:
+        <system_information>
+        {
+        "machine": {self.environment.machine},
+        "release": {self.environment.release},
+        "system": {self.environment.system},
+        "version": {self.environment.version}
+        }
+        </system_information>
         """
 
         self.task_prompt = f"""
