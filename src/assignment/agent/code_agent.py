@@ -48,6 +48,14 @@ class CodeAgent(Agent):
 
         # TODO(1.1.b): Construct the system prompt and task_prompt. These
         # should be usable by the `Agent.build_prompt` method.
+        self.system_prompt = """
+        You are an assistant for a software development team. You are given a task to fix a software issue and submit a git patch.
+        """
+
+        self.task_prompt = f"""
+        Your current task from the user is: {self.task}
+        """
+
         # TODO(1.4): If any skills are available to the agent, make their
         # descriptions/metadata available to the agent in the prompt.
 
