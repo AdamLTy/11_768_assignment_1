@@ -152,7 +152,8 @@ class Agent:
 
         # TODO(1.1.a): Add machinery to maintain agent state as it takes actions
         # and observes the results.
-
+        self.state: list[dict[str, Any]] = []
+        
     def load_skills(self, skills_path: Path) -> dict[str, dict[str, str]]:
         """Load the skill folders exposed to this agent."""
 
@@ -227,7 +228,11 @@ class Agent:
 
         # You want to be careful about which attributes of the class you modify
         # here as they may also be handled by the subclasses.
-        raise NotImplementedError
+        prompt = []
+        prompt.append({"role": "system", "content": self.system_prompt})
+        prompt.append({"role": "user", "content": self.task_prompt})
+        prompt.extend(self.state)
+        return prompt
 
     def estimate_active_prompt_tokens(self) -> int:
         """Estimate the next prompt, calibrated by the provider's latest usage."""
