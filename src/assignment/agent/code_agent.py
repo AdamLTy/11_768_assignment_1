@@ -45,6 +45,8 @@ class CodeAgent(Agent):
 
         # TODO(Part 1.3): Make the `execute` and `send_message` tools available
         # to the agent.
+        self.tools.append(EXECUTE_TOOL)
+        self.tools.append(SEND_MESSAGE_TOOL)
 
         # TODO(1.1.b): Construct the system prompt and task_prompt. These
         # should be usable by the `Agent.build_prompt` method.
@@ -78,4 +80,14 @@ class CodeAgent(Agent):
         # one message per call (there may be multiple tool calls in one agent
         # response!). Malformed JSON and unknown tools must become recoverable
         # observations relayed to the agent instead of exceptions.
-        raise NotImplementedError
+        observations = []
+        for tool_call in tool_calls:
+            name = tool_call["function"]["name"]
+            arguments = tool_call["function"]["arguments"]
+            if name == "execute":
+                observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": json.dumps(self.env.execute(**arguments))})
+            elif name == "send_message":
+                observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": arguments["summary"]})
+            else:
+                continue
+        return observations
