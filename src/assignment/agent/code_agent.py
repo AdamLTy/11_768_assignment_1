@@ -83,7 +83,7 @@ class CodeAgent(Agent):
         observations = []
         for tool_call in tool_calls:
             name = tool_call["function"]["name"]
-            arguments = tool_call["function"]["arguments"]
+            arguments = json.loads(tool_call["function"]["arguments"])
             if name == "execute":
                 observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": json.dumps(self.env.execute(**arguments))})
             elif name == "send_message":
