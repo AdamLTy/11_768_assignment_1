@@ -347,8 +347,7 @@ class Agent:
                 if tool_calls:
                     self.state.extend(tool_calls)
                     observations = self.execute_tool_calls(tool_calls)
-                    for tool_call_id, tool_content in observations.items():
-                        self.state.append({"role": "tool", "content": tool_content, "tool_call_id": tool_call_id})
+                    self.state.extend(observations)
             
             if self.steps_taken >= self.step_limit:
                 raise StepLimitError
