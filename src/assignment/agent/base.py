@@ -335,6 +335,23 @@ class Agent:
             # step. Ensure you identify when the agent has completed the task
             # by setting `Agent.finished`. If the agent exceeds the
             # `step_limit`, raise `StepLimitError`.
+            while not self.finished and self.steps_taken < self.step_limit:
+                message = self.query_language_model()
+                tool_calls = [call for call in message.get("tool_calls", []) if isinstance(call, dict)]
+                content = message.get("content", "")
+                if content:
+                    self.state.append({"role": "assistant", "content": content})
+                    if "User task completed" in content:
+                        self.finished = True
+                        break
+                if tool_calls:
+                    self.state.extend(tool_calls)
+                    observations = self.execute_tool_calls(tool_calls)
+                    for tool_call_id, tool_content in observations.items():
+                        self.state.append({"role": "tool", "content": tool_content, "tool_call_id": tool_call_id})
+            
+            if self.steps_taken >= self.step_limit:
+                raise StepLimitError
 
             # TODO(2.2) Call `maybe_compact_context()` before each new action
             # request in your shared loop. It already estimates active tokens
