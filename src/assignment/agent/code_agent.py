@@ -59,6 +59,7 @@ class CodeAgent(Agent):
         "version": {self.environment.version}
         }
         </system_information>
+        If you finish the task, you should response with "Task completed".
         """
 
         self.task_prompt = f"""
