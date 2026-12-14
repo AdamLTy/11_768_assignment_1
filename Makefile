@@ -1,4 +1,4 @@
-.PHONY: setup doctor verify-sources test test-modal test-chess-modal check-part1 check-swebench \
+.PHONY: setup doctor verify-sources test test-extra test-extra-part1 test-extra-chess test-modal test-chess-modal check-part1 check-swebench \
 	run-code-agent run-swebench-agent run-chess-agent \
 	run-obs-experiment-no-legal-moves run-obs-experiment-legal-moves \
 	run-obs-deepseek-no-legal run-obs-deepseek-legal \
@@ -44,6 +44,19 @@ verify-sources:
 # are implemented.
 test:
 	uv run pytest
+
+# Supplementary tests (not from the instructors), kept in extra_tests/ so
+# `make test` above still runs only the public suite. Offline and free.
+test-extra:
+	uv run pytest extra_tests
+
+# Part 1: skill loading/validation, tool-call errors, parallel calls, cleanup.
+test-extra-part1:
+	uv run pytest extra_tests/test_extra_skills.py extra_tests/test_extra_tool_calls.py
+
+# Part 3: parallel chess moves, transport errors, simulate/run_python/invoke_skill.
+test-extra-chess:
+	uv run pytest extra_tests/test_extra_chess.py
 
 # Slow and billable: launches real Modal sandboxes.
 test-modal:
