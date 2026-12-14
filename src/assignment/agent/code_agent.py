@@ -70,6 +70,10 @@ class CodeAgent(Agent):
 
         # TODO(1.4): If any skills are available to the agent, make their
         # descriptions/metadata available to the agent in the prompt.
+        if self.skills:
+            self.system_prompt += "\n\nAvailable skills:\n"
+            for metadata_and_content in self.skills.values():
+                self.system_prompt += f"{metadata_and_content['metadata']}\n\n"
 
     def execute_tool_calls(
         self, tool_calls: list[dict[str, Any]]
@@ -88,6 +92,8 @@ class CodeAgent(Agent):
                 observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": json.dumps(self.env.execute(**arguments))})
             elif name == "send_message":
                 observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": arguments["summary"]})
+            elif name == "invoke_skill":
+                observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": self.skills[arguments["name"]]["content"]})
             else:
                 continue
         return observations

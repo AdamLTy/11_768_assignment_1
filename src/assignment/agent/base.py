@@ -20,6 +20,8 @@ from openai import OpenAI
 from assignment.env import Environment
 from assignment.agent.tools import INVOKE_SKILL_TOOL
 
+import yaml
+
 load_dotenv()
 logger = logging.getLogger(__name__)
 
@@ -165,7 +167,40 @@ class Agent:
         # ``content`` of the skill file for ``invoke_skill``. Reject duplicate
         # names and malformed or missing frontmatter with a clear
         # ``ValueError``.
-        raise NotImplementedError
+        if not skills_path.is_dir():
+            raise ValueError("skills_path is not a directory")
+        skills = {}
+        skill_names = set()
+        for skill_path in skills_path.glob("*/SKILL.md"):
+            skill_md = skill_path.read_text()
+            try:
+                _, frontmatter_str, _ = skill_md.split("---", 2)
+            except ValueError as e:
+                raise ValueError(f"Skill file {skill_path} is malformed, missing frontmatter") from e
+            try:
+                frontmatter = yaml.safe_load(frontmatter_str)
+            except yaml.YAMLError as e:
+                raise ValueError(f"Skill file {skill_path} is malformed, yaml load error") from e
+            if frontmatter is None:
+                raise ValueError(f"Skill file {skill_path} is malformed, yaml load error")
+            if "name" not in frontmatter:
+                raise ValueError(f"Skill file {skill_path} is malformed, missing name")
+            if "description" not in frontmatter:
+                raise ValueError(f"Skill file {skill_path} is malformed, missing description")
+            name = frontmatter.get("name")
+            if name is None:
+                raise ValueError(f"Skill file {skill_path} is malformed, missing name")
+            description = frontmatter.get("description")
+            if description is None:
+                raise ValueError(f"Skill file {skill_path} is malformed, missing description")
+            if name in skill_names:
+                raise ValueError(f"Skill name {name} is duplicate, path: {skill_path}")
+            skill_names.add(name)
+            skills[name] = {
+                "metadata": frontmatter_str.strip(),
+                "content": skill_md.strip(),
+            }
+        return skills
 
     def query_language_model(self) -> dict[str, Any]:
         """Send one tool-enabled Chat Completions request and normalize it."""
@@ -177,6 +212,9 @@ class Agent:
             f"[agent] step {step_number}/{self.step_limit}: requesting action",
             flush=True,
         )
+        for m in messages:
+            if m.get("role") is None:
+                raise ValueError(f"Message {m} is malformed, missing role")
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -337,15 +375,13 @@ class Agent:
             # `step_limit`, raise `StepLimitError`.
             while not self.finished and self.steps_taken < self.step_limit:
                 message = self.query_language_model()
+                self.state.append(message)
                 tool_calls = [call for call in message.get("tool_calls", []) if isinstance(call, dict)]
                 content = message.get("content", "")
-                if content:
-                    self.state.append({"role": "assistant", "content": content})
-                    if "User task completed" in content:
+                if content and "User task completed" in content:
                         self.finished = True
                         break
                 if tool_calls:
-                    self.state.extend(tool_calls)
                     observations = self.execute_tool_calls(tool_calls)
                     self.state.extend(observations)
             
@@ -356,8 +392,8 @@ class Agent:
             # request in your shared loop. It already estimates active tokens
             # and handles the threshold, and tracks compaction events for
             # logging.
-
-            raise NotImplementedError
+            if not self.finished:
+                raise NotImplementedError
         finally:
             # This block is provided infrastructure. Do not modify it: a
             # trajectory is required even when a run fails.
