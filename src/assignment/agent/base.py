@@ -183,6 +183,8 @@ class Agent:
                 raise ValueError(f"Skill file {skill_path} is malformed, yaml load error") from e
             if frontmatter is None:
                 raise ValueError(f"Skill file {skill_path} is malformed, yaml load error")
+            if not isinstance(frontmatter, dict):
+                raise ValueError(f"Skill file {skill_path} is malformed, frontmatter is not a dictionary")
             if "name" not in frontmatter:
                 raise ValueError(f"Skill file {skill_path} is malformed, missing name")
             if "description" not in frontmatter:
