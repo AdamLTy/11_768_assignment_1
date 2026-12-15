@@ -174,9 +174,11 @@ class Agent:
         for skill_path in skills_path.glob("*/SKILL.md"):
             skill_md = skill_path.read_text()
             try:
-                _, frontmatter_str, _ = skill_md.split("---", 2)
+                intro_str, frontmatter_str, _ = skill_md.split("---", 2)
             except ValueError as e:
                 raise ValueError(f"Skill file {skill_path} is malformed, missing frontmatter") from e
+            if intro_str != "":
+                raise ValueError(f"Skill file {skill_path} is malformed, there's content before the frontmatter")
             try:
                 frontmatter = yaml.safe_load(frontmatter_str)
             except yaml.YAMLError as e:
