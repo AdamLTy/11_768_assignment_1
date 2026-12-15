@@ -371,7 +371,19 @@ class Agent:
         {text_to_compact}
         </react_loop>
         """
-        last_assistant_action_and_observation = self.state[-2]
+        last_assistant_action_and_observation = []
+        stack = []
+        for message in self.state[::-1]:
+            if message.get("role") == "assistant":
+                stack.append(message)
+                break
+            elif message.get("role") == "tool":
+                stack.append(message)
+            else:
+                break
+        while stack:
+            last_assistant_action_and_observation.append(stack.pop())
+        
         text_to_compact = json.dumps(self.state[:-2])
         compaction_prompt.append({"role": "system", "content": COMPACT_SYSTEM_PROMPT})
         compaction_prompt.append({"role": "user", "content": campact_task_prompt.format(text_to_compact=text_to_compact)})
@@ -387,7 +399,8 @@ class Agent:
 
         # Use `compaction_response` to update what `build_prompt` emits, but
         # DO NOT modify the object itself. Let the method return it unchanged.
-        self.state = [compaction_response.choices[0].message.model_dump(mode="json")] + [last_assistant_action_and_observation]
+        self.state = [compaction_response.choices[0].message.model_dump(mode="json")]
+        self.state.extend(last_assistant_action_and_observation)
         ### Do not modify this section ###
         return compaction_prompt, compaction_response.model_dump(mode="json")
         ##################################
