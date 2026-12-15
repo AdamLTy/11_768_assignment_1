@@ -438,6 +438,7 @@ class Agent:
             # by setting `Agent.finished`. If the agent exceeds the
             # `step_limit`, raise `StepLimitError`.
             while not self.finished and self.steps_taken < self.step_limit:
+                self.maybe_compact_context()
                 message = self.query_language_model()
                 self.state.append(message)
                 tool_calls = [call for call in message.get("tool_calls", []) if isinstance(call, dict)]
