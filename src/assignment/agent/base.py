@@ -383,8 +383,8 @@ class Agent:
                 tool_calls = [call for call in message.get("tool_calls", []) if isinstance(call, dict)]
                 content = message.get("content", "")
                 if content and "User task completed" in content:
-                        self.finished = True
-                        break
+                    self.finished = True
+                    break
                 if tool_calls:
                     observations = self.execute_tool_calls(tool_calls)
                     self.state.extend(observations)
