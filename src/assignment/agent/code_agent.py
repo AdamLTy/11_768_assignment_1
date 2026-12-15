@@ -87,13 +87,16 @@ class CodeAgent(Agent):
         observations = []
         for tool_call in tool_calls:
             name = tool_call["function"]["name"]
-            arguments = json.loads(tool_call["function"]["arguments"])
-            if name == "execute":
-                observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": json.dumps(self.env.execute(**arguments))})
-            elif name == "send_message":
-                observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": arguments["summary"]})
-            elif name == "invoke_skill":
-                observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": self.skills[arguments["name"]]["content"]})
-            else:
-                continue
+            try:
+                arguments = json.loads(tool_call["function"]["arguments"])
+                if name == "execute":
+                    observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": json.dumps(self.env.execute(**arguments))})
+                elif name == "send_message":
+                    observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": arguments["summary"]})
+                elif name == "invoke_skill":
+                    observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": self.skills[arguments["name"]]["content"]})
+                else:
+                    observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": f"Unknown tool: {name}"})
+            except Exception as e:
+                observations.append({"role": "tool", "tool_call_id": tool_call["id"], "content": str(e)})
         return observations
