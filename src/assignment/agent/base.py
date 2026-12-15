@@ -373,18 +373,24 @@ class Agent:
         """
         last_assistant_action_and_observation = []
         stack = []
+        state_to_compact = deepcopy(self.state)
+        recent_steps_count = 0
         for message in self.state[::-1]:
             if message.get("role") == "assistant":
                 stack.append(message)
-                break
+                state_to_compact.pop()
+                recent_steps_count += 1
+                if recent_steps_count >= self.compaction_keep_recent_steps:
+                    break
             elif message.get("role") == "tool":
                 stack.append(message)
+                state_to_compact.pop()
             else:
                 break
         while stack:
             last_assistant_action_and_observation.append(stack.pop())
         
-        text_to_compact = json.dumps(self.state[:-2])
+        text_to_compact = json.dumps(state_to_compact)
         compaction_prompt.append({"role": "system", "content": COMPACT_SYSTEM_PROMPT})
         compaction_prompt.append({"role": "user", "content": campact_task_prompt.format(text_to_compact=text_to_compact)})
 
